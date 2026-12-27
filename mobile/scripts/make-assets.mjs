@@ -4,7 +4,7 @@
 //   @capacitor/assets, qui produit toutes les tailles iOS/Android ;
 // - public/icon-192.png, public/icon-512.png, public/og-image.png,
 //   absents du dépôt GitHub (push texte uniquement) mais servis par le site.
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -40,6 +40,10 @@ const jobs = [
   [square(512, "#ffd21f", 0.92), join(PUBLIC, "icon-512.png")],
   [og, join(PUBLIC, "og-image.png")],
 ];
+// Le dépôt ne contient que du texte : sur un checkout frais (CI), le
+// dossier resources/ n'existe pas encore, il faut le créer.
+mkdirSync(join(MOBILE, "resources"), { recursive: true });
+mkdirSync(PUBLIC, { recursive: true });
 for (const [svg, out] of jobs) {
   const info = await sharp(svg).png().toFile(out);
   console.log(`${out} — ${info.width}x${info.height}, ${info.size} octets`);
