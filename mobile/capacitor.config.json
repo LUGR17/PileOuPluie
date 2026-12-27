@@ -1,0 +1,1 @@
+{"appId":"fr.pileoupluie.app","appName":"PileOuPluie","backgroundColor":"#25b6ff","plugins":{"SplashScreen":{"backgroundColor":"#25b6ff","launchAutoHide":false,"launchShowDuration":1200,"showSpinner":false},"StatusBar":{"backgroundColor":"#ffd21f","style":"LIGHT"}},"server":{"androidScheme":"https","iosScheme":"capacitor"},"webDir":"www"}

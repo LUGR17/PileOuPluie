@@ -138,6 +138,24 @@ async function readBody(req) {
 const cleanName = (s, max = 30) => typeof s === "string" ? s.trim().replace(/\s+/g, " ").slice(0, max) : "";
 const USERNAME_RE = /^[\p{L}\p{N}_.\-]{3,20}$/u;
 
+// ---------- Application mobile (Capacitor) ----------
+// L'app native tourne sur une origine locale (capacitor://localhost sur iOS,
+// https://localhost sur Android) et appelle l'API en cross-origin. Les cookies
+// SameSite=Lax n'y voyagent pas : l'app s'authentifie par jeton Bearer, reçu
+// dans la réponse JSON quand elle s'annonce avec l'en-tête X-Pop-Client: app.
+// Le site web garde le cookie HttpOnly, inchangé.
+const APP_ORIGINS = new Set([
+  "capacitor://localhost",
+  "ionic://localhost",
+  "https://localhost",
+  "http://localhost",
+]);
+const isAppClient = (req) => req.headers["x-pop-client"] === "app";
+function bearerToken(req) {
+  const auth = req.headers.authorization || "";
+  return auth.startsWith("Bearer ") ? auth.slice(7).trim() : null;
+}
+
 // ---------- Limitation de débit par IP (fenêtre glissante, en mémoire) ----------
 // Valeurs généreuses : un joueur normal ne doit jamais les atteindre. Elles
 // bornent l'abus (quota météo, brute-force de codes de ligue, spam de comptes).
@@ -408,7 +426,7 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
   }
 
   function currentPlayer(req) {
-    const token = parseCookies(req).pop_session;
+    const token = bearerToken(req) || parseCookies(req).pop_session;
     if (!token) return null;
     const row = db.prepare(`SELECT p.* FROM sessions s JOIN players p ON p.id = s.player_id
       WHERE s.token_hash = ? AND s.expires_at > ?`).get(sha256(token), Date.now());
@@ -420,6 +438,14 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
       .run(sha256(token), playerId, Date.now() + SESSION_DAYS * 86400000);
     const secure = req.headers["x-forwarded-proto"] === "https" || process.env.NODE_ENV === "production";
     res.setHeader("Set-Cookie", `pop_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure ? "; Secure" : ""}`);
+    return token;
+  }
+  // Réponse d'authentification : le jeton n'est exposé en JSON qu'à l'app
+  // native (qui le stocke sur l'appareil) ; le web ne voit que le cookie.
+  function authPayload(req, player, token) {
+    const payload = { player: publicPlayer(player) };
+    if (token && isAppClient(req)) payload.sessionToken = token;
+    return payload;
   }
   function publicPlayer(p) {
     return p ? { id: p.id, kind: p.kind, displayName: p.display_name, username: p.username } : null;
@@ -557,6 +583,17 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
       const url = new URL(req.url, "http://localhost");
       const path = url.pathname;
 
+      // CORS limité aux origines locales de l'app native (aucun site tiers).
+      const origin = req.headers.origin;
+      if (origin && APP_ORIGINS.has(origin) && path.startsWith("/api/")) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Pop-Client");
+        res.setHeader("Access-Control-Max-Age", "86400");
+        if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
+      }
+
       if ((req.method === "GET" || req.method === "HEAD") && path === "/health") {
         if (req.method === "HEAD") { res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); return res.end(); }
         return sendJson(res, 200, { ok: true, app: "pileoupluie" });
@@ -620,8 +657,8 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
           return sendJson(res, 200, { player: publicPlayer(db.prepare("SELECT * FROM players WHERE id = ?").get(player.id)) });
         }
         const info = db.prepare("INSERT INTO players (kind, display_name, created_at) VALUES ('guest', ?, ?)").run(name, nowIso());
-        startSession(res, req, Number(info.lastInsertRowid));
-        return sendJson(res, 201, { player: publicPlayer(db.prepare("SELECT * FROM players WHERE id = ?").get(Number(info.lastInsertRowid))) });
+        const token = startSession(res, req, Number(info.lastInsertRowid));
+        return sendJson(res, 201, authPayload(req, db.prepare("SELECT * FROM players WHERE id = ?").get(Number(info.lastInsertRowid)), token));
       }
 
       if (req.method === "POST" && path === "/api/register") {
@@ -636,8 +673,10 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
         if (db.prepare("SELECT id FROM players WHERE username_lower = ?").get(lower)) return fail(res, 409, "Ce pseudo est déjà pris.");
         const hash = hashPassword(password);
         let playerId;
+        let token = null;
         if (player?.kind === "guest") {
-          // Le profil invité devient le compte : pronostics et ligues conservés.
+          // Le profil invité devient le compte : pronostics et ligues conservés,
+          // la session en cours (cookie ou jeton app) reste valable.
           db.prepare("UPDATE players SET kind='account', display_name=?, username=?, username_lower=?, password_hash=? WHERE id=?")
             .run(username, username, lower, hash, player.id);
           playerId = player.id;
@@ -645,9 +684,9 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
           const info = db.prepare("INSERT INTO players (kind, display_name, username, username_lower, password_hash, created_at) VALUES ('account',?,?,?,?,?)")
             .run(username, username, lower, hash, nowIso());
           playerId = Number(info.lastInsertRowid);
-          startSession(res, req, playerId);
+          token = startSession(res, req, playerId);
         }
-        return sendJson(res, 201, { player: publicPlayer(db.prepare("SELECT * FROM players WHERE id = ?").get(playerId)) });
+        return sendJson(res, 201, authPayload(req, db.prepare("SELECT * FROM players WHERE id = ?").get(playerId), token));
       }
 
       if (req.method === "POST" && path === "/api/login") {
@@ -667,15 +706,33 @@ export function createApp({ dbPath = process.env.DATABASE_PATH || join(ROOT, "da
           return fail(res, 401, "Pseudo ou mot de passe incorrect.");
         }
         if (player?.kind === "guest") mergeGuestInto(player.id, account.id);
-        startSession(res, req, account.id);
-        return sendJson(res, 200, { player: publicPlayer(account) });
+        const token = startSession(res, req, account.id);
+        return sendJson(res, 200, authPayload(req, account, token));
       }
 
       if (req.method === "POST" && path === "/api/logout") {
-        const token = parseCookies(req).pop_session;
+        const token = bearerToken(req) || parseCookies(req).pop_session;
         if (token) db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(token));
         res.setHeader("Set-Cookie", "pop_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
         return sendJson(res, 200, { ok: true });
+      }
+
+      // Suppression du compte ou du profil invité, depuis l'app ou le site
+      // (exigée par l'App Store 5.1.1(v) et Google Play dès qu'un compte
+      // peut être créé). Cascade SQL : sessions, pronostics, appartenances
+      // et ligues créées par le joueur sont supprimés avec lui.
+      if (req.method === "DELETE" && path === "/api/account") {
+        if (!player) return fail(res, 401, "Connecte-toi d'abord.");
+        const body = await readBody(req);
+        if (player.kind === "account") {
+          const password = typeof body.password === "string" ? body.password : "";
+          if (!verifyPassword(password, player.password_hash)) {
+            return fail(res, 401, "Mot de passe incorrect.");
+          }
+        }
+        db.prepare("DELETE FROM players WHERE id = ?").run(player.id);
+        res.setHeader("Set-Cookie", "pop_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+        return sendJson(res, 200, { ok: true, deleted: true });
       }
 
       if (req.method === "POST" && path === "/api/prediction") {

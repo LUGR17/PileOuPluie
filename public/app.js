@@ -12,13 +12,35 @@ let state = null;
 let training = null;
 let countdownTimer = null;
 
+// ---------- Application mobile (Capacitor) ----------
+// Même interface pour le site et l'app native. Dans l'app, l'API est appelée
+// sur le serveur public et la session voyage en jeton Bearer stocké sur
+// l'appareil (les cookies ne traversent pas l'origine locale de l'app).
+// Sur le web, rien ne change : chemins relatifs + cookie HttpOnly.
+const IS_NATIVE = Boolean(window.Capacitor?.isNativePlatform?.()) || location.protocol === "capacitor:";
+const API_BASE = IS_NATIVE ? "https://pileoupluie.fly.dev" : "";
+let sessionToken = IS_NATIVE ? localStorage.getItem("pop_token") : null;
+function storeSessionToken(token) {
+  sessionToken = token || null;
+  if (!IS_NATIVE) return;
+  if (token) localStorage.setItem("pop_token", token);
+  else localStorage.removeItem("pop_token");
+}
+const nativePlugin = (name) => (IS_NATIVE ? (window.PopNative?.[name] || window.Capacitor?.Plugins?.[name]) : undefined);
+
 async function api(path, options = {}) {
-  const res = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
+  const headers = { "Content-Type": "application/json" };
+  if (IS_NATIVE) {
+    headers["X-Pop-Client"] = "app";
+    if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+  }
+  const res = await fetch(API_BASE + path, {
+    headers,
     ...options,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (data.sessionToken) storeSessionToken(data.sessionToken);
   if (!res.ok) throw new Error(data.error || "Erreur réseau");
   return data;
 }
@@ -53,11 +75,13 @@ function renderAccountBar() {
     $("#btn-guest").onclick = () => openAuth("guest");
     $("#btn-login").onclick = () => openAuth("login");
   } else if (p.kind === "guest") {
-    bar.innerHTML = `<span class="player-chip">${esc(p.displayName)} <span class="kind">invité</span></span><button class="ghost" id="btn-register">Créer un compte</button>`;
+    bar.innerHTML = `<span class="player-chip">${esc(p.displayName)} <span class="kind">invité</span></span><button class="ghost" id="btn-register">Créer un compte</button><button class="link" id="btn-delete-account">Supprimer mon profil</button>`;
     $("#btn-register").onclick = () => openAuth("register");
+    $("#btn-delete-account").onclick = openDeleteAccount;
   } else {
-    bar.innerHTML = `<span class="player-chip">@${esc(p.username)}</span><button class="ghost" id="btn-logout">Déconnexion</button>`;
-    $("#btn-logout").onclick = async () => { await api("/api/logout", { method: "POST", body: {} }); toast("Déconnecté."); await loadState(); };
+    bar.innerHTML = `<span class="player-chip">@${esc(p.username)}</span><button class="ghost" id="btn-logout">Déconnexion</button><button class="link" id="btn-delete-account">Supprimer mon compte</button>`;
+    $("#btn-logout").onclick = async () => { await api("/api/logout", { method: "POST", body: {} }); storeSessionToken(null); toast("Déconnecté."); await loadState(); };
+    $("#btn-delete-account").onclick = openDeleteAccount;
   }
 }
 
@@ -123,6 +147,40 @@ function openAuth(mode) {
       } catch (e) { showAuthError(e.message); }
     };
   }
+  const first = content.querySelector("input");
+  if (first) first.focus();
+}
+// Suppression du compte / profil invité (exigée par les stores, utile partout).
+function openDeleteAccount() {
+  const p = state?.player;
+  if (!p) return;
+  const modal = $("#auth-modal");
+  const content = $("#auth-content");
+  modal.classList.remove("hidden");
+  content.innerHTML = `
+    ${MASCOTS}
+    <h2>${p.kind === "account" ? "Supprimer mon compte" : "Supprimer mon profil invité"}</h2>
+    <p class="muted">Définitif et immédiat : pronostics, scores, appartenances aux ligues
+    et ligues que tu as créées seront supprimés. Impossible à annuler.</p>
+    ${p.kind === "account" ? `
+    <label class="f" for="delete-password">Confirme avec ton mot de passe</label>
+    <input type="password" id="delete-password" autocomplete="current-password">` : ""}
+    <div class="error hidden" id="auth-error"></div>
+    <button class="primary" id="delete-submit">Oui, tout supprimer</button>
+    <p class="small muted"><button class="link" id="delete-cancel">Non, je reste</button></p>`;
+  $("#delete-cancel").onclick = closeAuth;
+  $("#delete-submit").onclick = async () => {
+    try {
+      await api("/api/account", {
+        method: "DELETE",
+        body: p.kind === "account" ? { password: $("#delete-password").value } : {},
+      });
+      storeSessionToken(null);
+      closeAuth();
+      toast("Compte supprimé. À bientôt peut-être !");
+      await loadState();
+    } catch (e) { showAuthError(e.message); }
+  };
   const first = content.querySelector("input");
   if (first) first.focus();
 }
@@ -465,8 +523,14 @@ async function loadLeagues() {
       } catch (e) { toast(e.message); }
     };
     el.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); toast("Code copié !"); }
-      catch { toast("Code : " + b.dataset.copy); }
+      const code = b.dataset.copy;
+      const text = `Rejoins ma ligue PileOuPluie avec le code ${code} : chaque jour une ville, trois données météo à estimer !`;
+      try {
+        const Share = nativePlugin("Share");
+        if (Share) { await Share.share({ title: "PileOuPluie", text, dialogTitle: "Inviter dans ma ligue" }); return; }
+        if (navigator.share) { await navigator.share({ title: "PileOuPluie", text }); return; }
+        await navigator.clipboard.writeText(code); toast("Code copié !");
+      } catch { toast("Code : " + code); }
     });
   } catch (e) {
     el.innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`;
@@ -555,16 +619,31 @@ async function submitTraining() {
 }
 
 // ---------- Démarrage ----------
+// Réglages natifs (app uniquement, sans effet sur le web) : barre de statut
+// aux couleurs du jeu, bouton retour Android, splash masqué après chargement.
+function initNative() {
+  if (!IS_NATIVE) return;
+  nativePlugin("StatusBar")?.setStyle({ style: "LIGHT" }).catch(() => {});
+  nativePlugin("StatusBar")?.setBackgroundColor({ color: "#ffd21f" }).catch(() => {});
+  nativePlugin("App")?.addListener("backButton", () => {
+    const modal = $("#auth-modal");
+    if (!modal.classList.contains("hidden")) closeAuth();
+    else nativePlugin("App")?.minimizeApp();
+  });
+}
 async function loadState() {
   try {
     state = await api("/api/state");
   } catch (e) {
     $("#tab-defi").innerHTML = `<div class="card"><p class="error">Impossible de charger le jeu : ${esc(e.message)}</p></div>`;
+    nativePlugin("SplashScreen")?.hide().catch(() => {});
     return;
   }
   renderAccountBar();
   renderChallenge();
   renderResults();
   renderTrainingIntro();
+  nativePlugin("SplashScreen")?.hide().catch(() => {});
 }
+initNative();
 loadState();

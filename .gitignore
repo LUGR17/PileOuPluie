@@ -1,0 +1,24 @@
+node_modules/
+data/
+*.sqlite
+*.sqlite-*
+.fetch-manifest.json
+
+# Mobile (Capacitor) : www/ est régénéré depuis public/ par mobile/scripts/build-www.mjs
+mobile/www/
+mobile/android/local.properties
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/ios/App/Pods/
+mobile/ios/App/output/
+mobile/ios/DerivedData/
+*.keystore
+*.jks
+
+# Images générées depuis public/favicon.svg (mobile/scripts/make-assets.mjs
+# + @capacitor/assets) : le dépôt reste 100 % texte, la CI les régénère.
+mobile/resources/*.png
+mobile/android/app/src/main/res/mipmap-*/ic_launcher*.png
+mobile/android/app/src/main/res/drawable*/splash.png
+mobile/ios/App/App/Assets.xcassets/**/*.png

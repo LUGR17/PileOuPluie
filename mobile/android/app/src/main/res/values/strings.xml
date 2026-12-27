@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PileOuPluie</string>
+    <string name="title_activity_main">PileOuPluie</string>
+    <string name="package_name">fr.pileoupluie.app</string>
+    <string name="custom_url_scheme">fr.pileoupluie.app</string>
+</resources>

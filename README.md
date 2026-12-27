@@ -26,3 +26,15 @@ PORT=8791 node server/index.mjs            # lancement local
 ```
 
 Hébergement : 1 machine shared-cpu-1x 512 Mo à Francfort (fra), auto-stop/auto-start, min 0, volume `pileoupluie_data` 1 Go. Sans carte bancaire, Fly arrête la machine d'essai après 5 minutes d'activité ; elle redémarre automatiquement à la requête suivante (quelques secondes de latence à froid).
+
+## Application mobile
+
+Depuis le 27 décembre 2026, le projet passe en application mobile (app
+uniquement à terme) via Capacitor 9, dans `mobile/` : même interface que le
+site, coques natives iOS/Android, icônes et splash générés, CI GitHub pour
+construire l'APK et le build iOS. Le serveur expose pour l'app un CORS
+limité à ses origines locales, une session par jeton Bearer et la
+suppression de compte (`DELETE /api/account`, exigée par les stores).
+Détails, coûts des stores et étapes restantes : voir `mobile/README.md`.
+Attention : l'app exige le serveur redéployé sur Fly.io pour fonctionner
+contre la production.
