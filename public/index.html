@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd21f">
+<title>PileOuPluie — le jeu météo quotidien</title>
+<meta name="description" content="PileOuPluie, le jeu météo quotidien gratuit : chaque jour une ville de France, trois données météo à estimer, des ligues entre amis et un classement national.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://pileoupluie.fly.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PileOuPluie">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="PileOuPluie — le jeu météo quotidien">
+<meta property="og:description" content="PileOuPluie, le jeu météo quotidien gratuit : chaque jour une ville de France, trois données météo à estimer, des ligues entre amis et un classement national.">
+<meta property="og:url" content="https://pileoupluie.fly.dev/">
+<meta property="og:image" content="https://pileoupluie.fly.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PileOuPluie : le soleil et la goutte de pluie s'affrontent, une ville par jour et trois données météo à deviner.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PileOuPluie — le jeu météo quotidien">
+<meta name="twitter:description" content="PileOuPluie, le jeu météo quotidien gratuit : chaque jour une ville de France, trois données météo à estimer, des ligues entre amis et un classement national.">
+<meta name="twitter:image" content="https://pileoupluie.fly.dev/og-image.png">
+<meta name="twitter:image:alt" content="PileOuPluie : le soleil et la goutte de pluie s'affrontent, une ville par jour et trois données météo à deviner.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css?v=fibo1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"PileOuPluie","url":"https://pileoupluie.fly.dev/","description":"Jeu météo quotidien gratuit : chaque jour, une ville de France et trois données météo à estimer, en ligues entre amis et au classement national.","inLanguage":"fr","genre":"Jeu de pronostics météo","gamePlatform":"Web","applicationCategory":"GameApplication","operatingSystem":"Web","image":"https://pileoupluie.fly.dev/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+</head>
+<body>
+
+<!-- Mascottes et icônes SVG du jeu (aucune image externe) -->
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mascot-sun" viewBox="0 0 120 120">
+      <g class="sun-rays" fill="#ff9f1a" stroke="#141414" stroke-width="4" stroke-linejoin="round">
+        <path d="M60 2 L70 24 L50 24 Z"/><path d="M60 118 L50 96 L70 96 Z"/>
+        <path d="M2 60 L24 50 L24 70 Z"/><path d="M118 60 L96 70 L96 50 Z"/>
+        <path d="M19 19 L39 30 L30 39 Z"/><path d="M101 101 L81 90 L90 81 Z"/>
+        <path d="M101 19 L90 39 L81 30 Z"/><path d="M19 101 L30 81 L39 90 Z"/>
+      </g>
+      <circle cx="60" cy="60" r="34" fill="#ffd21f" stroke="#141414" stroke-width="5"/>
+      <circle cx="48" cy="54" r="4.5" fill="#141414"/>
+      <circle cx="72" cy="54" r="4.5" fill="#141414"/>
+      <path d="M44 70 Q60 84 76 70" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="40" cy="66" r="5" fill="#ff8fa3"/>
+      <circle cx="80" cy="66" r="5" fill="#ff8fa3"/>
+    </symbol>
+    <symbol id="mascot-drop" viewBox="0 0 120 120">
+      <path d="M60 6 C60 6 22 52 22 76 a38 34 0 0 0 76 0 C98 52 60 6 60 6 Z"
+            fill="#25b6ff" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M38 74 a22 20 0 0 0 14 18" fill="none" stroke="#dff6ff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M42 66 L54 71 M78 66 L66 71" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="49" cy="78" r="4.5" fill="#141414"/>
+      <circle cx="71" cy="78" r="4.5" fill="#141414"/>
+      <path d="M50 94 Q60 88 70 94" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="coin-logo" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="43" fill="#ffd21f" stroke="#141414" stroke-width="6"/>
+      <path d="M50 7 a43 43 0 0 1 0 86 Z" fill="#25b6ff"/>
+      <path d="M50 7 L50 93" stroke="#141414" stroke-width="5"/>
+      <circle cx="33" cy="42" r="4.5" fill="#141414"/>
+      <path d="M23 62 Q33 71 43 62" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+      <path d="M68 30 q13 17 0 26 q-13-9 0-26" fill="#ffffff" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#fff" stroke="#141414" stroke-width="4"/>
+      <circle cx="24" cy="24" r="12" fill="#ff4757" stroke="#141414" stroke-width="3"/>
+      <circle cx="24" cy="24" r="5" fill="#ffd21f" stroke="#141414" stroke-width="3"/>
+    </symbol>
+    <symbol id="icon-trophy" viewBox="0 0 48 48">
+      <path d="M10 4 h28 v14 a14 13 0 0 1 -28 0 Z" fill="#ffd21f" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M12 10 H5 a7 7 0 0 0 8 9 M36 10 h7 a7 7 0 0 1 -8 9" fill="none" stroke="#141414" stroke-width="4"/>
+      <path d="M24 30 v6 M15 42 h18 M19 36 h10 l2 6 H17 Z" fill="#ff9f1a" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 48 48">
+      <circle cx="17" cy="16" r="8" fill="#2ee6a8" stroke="#141414" stroke-width="4"/>
+      <path d="M4 42 a13 11 0 0 1 26 0 Z" fill="#2ee6a8" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="34" cy="18" r="7" fill="#ff6ec7" stroke="#141414" stroke-width="4"/>
+      <path d="M28 42 a11 10 0 0 1 16-8 l1 8 Z" fill="#ff6ec7" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-podium" viewBox="0 0 48 48">
+      <path d="M17 10 h14 v32 H17 Z" fill="#ffd21f" stroke="#141414" stroke-width="4"/>
+      <path d="M3 24 h14 v18 H3 Z" fill="#25b6ff" stroke="#141414" stroke-width="4"/>
+      <path d="M31 30 h14 v12 H31 Z" fill="#ff4757" stroke="#141414" stroke-width="4"/>
+      <text x="24" y="29" font-size="15" font-weight="900" text-anchor="middle" fill="#141414">1</text>
+    </symbol>
+    <symbol id="icon-joystick" viewBox="0 0 48 48">
+      <path d="M24 24 L30 10" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="32" cy="9" r="7" fill="#ff4757" stroke="#141414" stroke-width="4"/>
+      <path d="M6 32 a6 6 0 0 1 6-6 h24 a6 6 0 0 1 6 6 v4 a6 6 0 0 1 -6 6 H12 a6 6 0 0 1 -6-6 Z"
+            fill="#25b6ff" stroke="#141414" stroke-width="4"/>
+      <circle cx="16" cy="34" r="4" fill="#ffd21f" stroke="#141414" stroke-width="2"/>
+      <circle cx="33" cy="34" r="4" fill="#ff4757" stroke="#141414" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="hud">
+  <a class="brand" href="/" aria-label="PileOuPluie — accueil">
+    <svg class="coin" aria-hidden="true"><use href="#coin-logo"/></svg>
+    <span class="brand-words"><span class="w-pile">PILE</span><span class="w-ou">OU</span><span class="w-pluie">PLUIE</span></span>
+  </a>
+  <div id="account-bar"></div>
+</header>
+
+<main>
+  <h1 class="sr-only">PileOuPluie — le jeu météo quotidien</h1>
+  <noscript>
+    <section class="card">
+      <h2>Le jeu météo quotidien</h2>
+      <p>Chaque jour, PileOuPluie révèle une même ville de France pour tout le monde. À toi d'estimer trois données météo du lendemain — température, pluie, vent, humidité ou ensoleillement — entre 20 h 30 et 23 h. Les résultats tombent le lendemain à 20 h 30, avec un score sur 100, des ligues privées entre amis et un classement national. Le jeu est gratuit, sans installation, et l'historique météo de la ville depuis 1950 t'aide à faire ton pronostic.</p>
+      <p>Active JavaScript pour jouer, ou lis d'abord les <a href="/regles">règles du jeu</a>.</p>
+    </section>
+  </noscript>
+  <section id="tab-defi" class="tab active"></section>
+  <section id="tab-resultats" class="tab"></section>
+  <section id="tab-ligues" class="tab"></section>
+  <section id="tab-classements" class="tab"></section>
+  <section id="tab-entrainement" class="tab"></section>
+</main>
+
+<footer>
+  <p>Données météo : <a href="https://open-meteo.com" rel="noopener">Open-Meteo</a> (historique : archive ERA5, repli NASA POWER signalé le cas échéant).</p>
+  <p><a href="/regles">Règles du jeu</a> · <a href="/privacy">Confidentialité</a></p>
+</footer>
+
+<nav id="tabs" role="tablist" aria-label="Navigation du jeu">
+  <button data-tab="defi" class="active" role="tab"><svg aria-hidden="true"><use href="#icon-target"/></svg><span>Défi</span></button>
+  <button data-tab="resultats" role="tab"><svg aria-hidden="true"><use href="#icon-trophy"/></svg><span>Résultats</span></button>
+  <button data-tab="ligues" role="tab"><svg aria-hidden="true"><use href="#icon-users"/></svg><span>Ligues</span></button>
+  <button data-tab="classements" role="tab"><svg aria-hidden="true"><use href="#icon-podium"/></svg><span>Scores</span></button>
+  <button data-tab="entrainement" role="tab"><svg aria-hidden="true"><use href="#icon-joystick"/></svg><span>Libre</span></button>
+</nav>
+
+<div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" id="auth-close" aria-label="Fermer">✕</button>
+    <div id="auth-content"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden" role="status"></div>
+<script src="/app.js?v=arcade1"></script>
+</body>
+</html>

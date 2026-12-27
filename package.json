@@ -1,0 +1,14 @@
+{
+  "description": "PileOuPluie — jeu météo quotidien, site public autonome",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "pileoupluie-site",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

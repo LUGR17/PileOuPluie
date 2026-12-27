@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Règles du jeu — PileOuPluie</title>
+<meta name="theme-color" content="#ffd21f">
+<meta name="description" content="Les règles de PileOuPluie : une ville de France par jour, trois données météo à estimer entre 20 h 30 et 23 h, résultats à 20 h 30, ligues entre amis et classement national.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://pileoupluie.fly.dev/regles">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PileOuPluie">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Règles du jeu — PileOuPluie">
+<meta property="og:description" content="Les règles de PileOuPluie : une ville de France par jour, trois données météo à estimer entre 20 h 30 et 23 h, résultats à 20 h 30, ligues entre amis et classement national.">
+<meta property="og:url" content="https://pileoupluie.fly.dev/regles">
+<meta property="og:image" content="https://pileoupluie.fly.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PileOuPluie : le soleil et la goutte de pluie s'affrontent, une ville par jour et trois données météo à deviner.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Règles du jeu — PileOuPluie">
+<meta name="twitter:description" content="Les règles de PileOuPluie : une ville de France par jour, trois données météo à estimer entre 20 h 30 et 23 h, résultats à 20 h 30, ligues entre amis et classement national.">
+<meta name="twitter:image" content="https://pileoupluie.fly.dev/og-image.png">
+<meta name="twitter:image:alt" content="PileOuPluie : le soleil et la goutte de pluie s'affrontent, une ville par jour et trois données météo à deviner.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/styles.css?v=fibo1">
+</head>
+<body>
+<header class="hud">
+  <a class="brand" href="/" aria-label="PileOuPluie — retour au jeu">
+    <svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#ffd21f" stroke="#141414" stroke-width="6"/><path d="M50 7 a43 43 0 0 1 0 86 Z" fill="#25b6ff"/><path d="M50 7 L50 93" stroke="#141414" stroke-width="5"/><circle cx="33" cy="42" r="4.5" fill="#141414"/><path d="M23 62 Q33 71 43 62" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/><path d="M68 30 q13 17 0 26 q-13-9 0-26" fill="#ffffff" stroke="#141414" stroke-width="4" stroke-linejoin="round"/></svg>
+    <span class="brand-words"><span class="w-pile">PILE</span><span class="w-ou">OU</span><span class="w-pluie">PLUIE</span></span>
+  </a>
+</header>
+<main>
+<div class="card doc-hero"><span class="level-badge">Règles du jeu</span><h1 class="city-name">Règles du jeu</h1></div>
+<div class="card doc-card">
+
+<h3>Le principe</h3>
+<p>Chaque jour, <strong>une même ville de France pour tout le monde</strong> — grandes villes, villes moyennes et découvertes en rotation, sans répétition pendant au moins 60 jours. À toi d'estimer <strong>3 données météo</strong> de la journée du défi.</p>
+
+<h3>Le rythme</h3>
+<ul>
+<li><strong>20 h 30</strong> : résultats du jour publiés et ville de demain révélée.</li>
+<li><strong>20 h 30 → 23 h</strong> : pronostics ouverts pour le défi de demain.</li>
+<li><strong>0 h → 20 h</strong> : fenêtre de mesures du jour du défi.</li>
+<li><strong>20 h 30</strong> : résultats et scores.</li>
+</ul>
+<p>Tu vois des indices géographiques et la météo du jour sur place, mais <strong>jamais les prévisions du lendemain</strong> avant de jouer. Le graphique historique (même jour chaque année depuis 1950) est ton indice de saison.</p>
+
+<h3>Les données possibles</h3>
+<p>Température maximale, température minimale, température à 15 h, pluie totale (mm), rafale maximale (km/h), humidité maximale (%), ensoleillement (h). Les 3 données changent selon le jour, la saison et la ville.</p>
+
+<h3>Le score</h3>
+<p>100 points maximum, chaque donnée vaut un tiers (33,3 points). Crédit partiel selon l'écart avec la mesure réelle :</p>
+<table>
+<thead><tr><th>Donnée</th><th>100 %</th><th>75 %</th><th>50 %</th><th>25 %</th></tr></thead>
+<tbody>
+<tr><td>Températures</td><td>exact</td><td>≤ 1 °C</td><td>≤ 2 °C</td><td>≤ 3 °C</td></tr>
+<tr><td>Pluie</td><td>≤ 0,5 mm</td><td>≤ 1 mm</td><td>≤ 2 mm</td><td>≤ 5 mm</td></tr>
+<tr><td>Rafale</td><td>≤ 5 km/h</td><td>≤ 10 km/h</td><td>≤ 15 km/h</td><td>≤ 25 km/h</td></tr>
+<tr><td>Humidité</td><td>≤ 3 %</td><td>≤ 7 %</td><td>≤ 12 %</td><td>≤ 20 %</td></tr>
+<tr><td>Ensoleillement</td><td>≤ 0,5 h</td><td>≤ 1 h</td><td>≤ 2 h</td><td>≤ 3,5 h</td></tr>
+</tbody>
+</table>
+<p>Au-delà du dernier seuil : 0 point pour cette donnée. Aucun point de confiance, aucun avantage payant.</p>
+
+<h3>Ligues et classements</h3>
+<p>Crée une ligue privée et partage son code, ou rejoins celle d'un ami. Le classement national quotidien et le classement hebdomadaire (meilleurs 5 jours sur 7) utilisent exactement le même score que les ligues.</p>
+
+<h3>Compte et invité</h3>
+<p>Tu peux jouer en invité avec juste un prénom, ou créer un compte pseudo + mot de passe pour retrouver ton profil sur plusieurs appareils. <strong>Aucune récupération de mot de passe n'est prévue</strong> : note-le bien.</p>
+
+<h3>Sources</h3>
+<p>Données météo : <a href="https://open-meteo.com" rel="noopener">Open-Meteo</a> (historique : archive ERA5 ; repli NASA POWER signalé dans l'interface si la source principale est indisponible). Aucun argent réel, aucun pari.</p>
+
+<p><a href="/">← Retour au jeu</a> · <a href="/privacy">Confidentialité</a></p>
+</div>
+</main>
+</body>
+</html>
