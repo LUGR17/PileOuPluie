@@ -1,0 +1,72 @@
+name: Mobile (Android + iOS)
+
+# Construit l'app Capacitor : APK de debug Android et build simulateur iOS.
+# Le dépôt ne contient que du texte (pas de PNG, pas de gradle-wrapper.jar) :
+# les icônes/splash sont régénérés depuis le logo SVG et Gradle est installé
+# par l'action officielle. La signature de production (keystore Android,
+# certificats Apple) reste à brancher via les secrets du dépôt quand les
+# comptes stores existeront.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - "public/**"
+      - ".github/workflows/mobile.yml"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.2"
+      - name: Régénérer les images, synchroniser Capacitor
+        working-directory: mobile
+        run: |
+          npm ci
+          node scripts/make-assets.mjs
+          npx capacitor-assets generate --android
+          npm run build:www
+          npx cap sync android
+      - name: Construire l'APK de debug
+        working-directory: mobile/android
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pileoupluie-android-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Régénérer les images, synchroniser Capacitor
+        working-directory: mobile
+        run: |
+          npm ci
+          node scripts/make-assets.mjs
+          npx capacitor-assets generate --ios
+          npm run build:www
+          npx cap sync ios
+      - name: Construire pour le simulateur (sans signature)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -sdk iphonesimulator -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build
